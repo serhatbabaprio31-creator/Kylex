@@ -1,0 +1,42 @@
+
+name: 1545Mods Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository indir
+        uses: actions/checkout@v4
+
+      - name: Java kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Modu derle
+        run: |
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew build
+          else
+            echo "HATA: gradlew bulunamadi!"
+            exit 1
+          fi
+
+      - name: JAR dosyasini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: 1545Mods-JAR
+          path: build/libs/*.jar
+          if-no-files-found: error
